@@ -33,9 +33,7 @@ HttpClient client = new HttpClient();
 var archDict = new Dictionary<string, string>()
 {
     ["win-x64"] = "win-x64",
-    ["win-x86"] = "win-x86",
     ["linux-x64"] = "linux-x64",
-    ["linux-arm"] = "linux-armv7l",
     ["linux-arm64"] = "linux-arm64",
     ["osx-x64"] = "darwin-x64",
     ["osx-arm64"] = "darwin-arm64"
