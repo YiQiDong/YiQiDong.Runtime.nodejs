@@ -32,10 +32,10 @@ var displayDownloadProgress = new Action<QbNet.TransferProgress>(t =>
 HttpClient client = new HttpClient();
 var archDict = new Dictionary<string, string>()
 {
-    ["win-x64"] = "windows-x64",
-    ["win-x86"] = "windows-x86",
+    ["win-x64"] = "win-x64",
+    ["win-x86"] = "win-x86",
     ["linux-x64"] = "linux-x64",
-    ["linux-arm"] = "linux-armv7",
+    ["linux-arm"] = "linux-armv7l",
     ["linux-arm64"] = "linux-arm64",
     ["osx-x64"] = "darwin-x64",
     ["osx-arm64"] = "darwin-arm64"
@@ -58,7 +58,7 @@ foreach (var arch in selectArchs)
 {
     Console.WriteLine($"正在打包[{arch}]...");
     
-    var url = $"{mirror}v{Version}/node-v{Version}-{arch}";
+    var url = $"{mirror}v{Version}/node-v{Version}-{archDict[arch]}";
     if (arch.StartsWith("win"))
         url += ".7z";
     else
