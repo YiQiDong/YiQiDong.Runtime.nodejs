@@ -87,8 +87,17 @@ foreach (var arch in selectArchs)
                 }
             default:
                 {
-                    using (var archive = SharpCompress.Archives.Tar.TarArchive.Open(tmpFileName))
+                    var tarFile = Path.GetFileNameWithoutExtension(tmpFileName);
+                    if (File.Exists(tarFile))
+                        File.Delete(tarFile);
+                    using (var archive = SharpCompress.Archives.GZip.GZipArchive.Open(tmpFileName))
+                    using (var gzStream = archive.Entries.First().OpenEntryStream())
+                    using (var tarFs = new FileStream(tarFile, FileMode.Create))
+                        gzStream.CopyTo(tarFs);
+
+                    using (var archive = SharpCompress.Archives.Tar.TarArchive.Open(tarFile))
                         archive.WriteToDirectory(tmpFolder, extractionOptions);
+                    File.Delete(tarFile);
                     break;
                 }
         }
