@@ -21,8 +21,7 @@ var extractionOptions = new SharpCompress.Common.ExtractionOptions()
 {
     ExtractFullPath = true,
     Overwrite = true,
-    PreserveFileTime = true,
-    PreserveAttributes = true
+    PreserveFileTime = true
 };
 
 var displayDownloadProgress = new Action<QbNet.TransferProgress>(t =>
@@ -34,20 +33,32 @@ HttpClient client = new HttpClient();
 var archDict = new Dictionary<string, string>()
 {
     ["win-x64"] = "windows-x64",
+    ["win-x86"] = "windows-x86",
     ["linux-x64"] = "linux-x64",
+    ["linux-arm"] = "linux-armv7",
     ["linux-arm64"] = "linux-arm64",
-    ["osx-arm64"] = "darwin-x64",
+    ["osx-x64"] = "darwin-x64",
+    ["osx-arm64"] = "darwin-arm64"
 };
 Console.WriteLine("请选择打包架构(一个都不勾选代表全选)：");
 var selectArchs = QbSelect.MultiSelect(archDict.ToArray(), selectedForegroundColor: ConsoleColor.Green);
 if (selectArchs == null || selectArchs.Length == 0)
     selectArchs = archDict.Keys.ToArray();
 
+Dictionary<string, string> mirrorDict = new Dictionary<string, string>()
+{
+    ["https://nodejs.org/download/release/"] = "nodejs.org",
+    ["https://npmmirror.com/mirrors/node/"] = "npmmirror.com"
+};
+
+Console.WriteLine($"请选择下载镜像站：");
+var mirror = QbSelect.ArrowSelect(mirrorDict.ToDictionary(t => t.Key, t => t.Value).ToArray(), selectedForegroundColor: ConsoleColor.Green);
+
 foreach (var arch in selectArchs)
 {
     Console.WriteLine($"正在打包[{arch}]...");
     
-    var url = $"https://nodejs.org/download/release/v{Version}/node-v{Version}-{arch}";
+    var url = $"{mirror}v{Version}/node-v{Version}-{arch}";
     if (arch.StartsWith("win"))
         url += ".7z";
     else
@@ -56,6 +67,7 @@ foreach (var arch in selectArchs)
     var tmpFolder = Path.Combine("bin", $"{Id}-{Version}-{arch}");
     if (Directory.Exists(tmpFolder))
         Directory.Delete(tmpFolder, true);
+    Directory.CreateDirectory(tmpFolder);
     var fileExt = Path.GetExtension(url);
     try
     {
